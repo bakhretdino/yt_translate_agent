@@ -62,24 +62,24 @@ class SubtitleWorker(QThread):
 
     def run(self):
         try:
-            from dub import (
-                PipelineConfig,
-                run_pipeline,
-                master_to_subtitles,
-            )
+            from dub import run_pipeline, master_to_subtitles
         except ImportError as e:
             self.error.emit(f"dub_gen import failed: {e}")
             return
 
-        cfg = PipelineConfig(
-            youtube_url=self._video_url,
-            target_lang=self._target_lang,
-            output_dir=self._output_dir,
-            translation_backend=self._app_config.translation_backend,
-            whisper_model=self._app_config.whisper_model,
-            whisper_device=self._app_config.whisper_device,
-            separate_vocals=False,  # skip demucs for subtitle-only mode (faster)
+        try:
+            from core.dub_pipeline import make_pipeline_config
+        except ImportError as e:
+            self.error.emit(f"dub_pipeline import failed: {e}")
+            return
+
+        cfg = make_pipeline_config(
+            self._video_url,
+            self._target_lang,
+            self._output_dir,
+            self._app_config,
         )
+        cfg.separate_vocals = False  # subtitle mode: skip Demucs, faster
 
         try:
             self.progress.emit("Downloading audio…")

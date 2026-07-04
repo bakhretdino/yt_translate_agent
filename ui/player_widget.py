@@ -103,4 +103,8 @@ class PlayerWidget(QWidget):
 
 def _fmt(seconds: float) -> str:
     s = int(seconds)
-    return f"{s // 60}:{s % 60:02d}"
+    h, s = divmod(s, 3600)
+    m, s = divmod(s, 60)
+    if h:
+        return f"{h}:{m:02d}:{s:02d}"
+    return f"{m}:{s:02d}"
